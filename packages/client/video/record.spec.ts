@@ -28,7 +28,8 @@ const LINES = {
   models: "In this run all three agents used a small local model through Ollama. Kiro is the default, and any compatible AI can take a desk.",
   shop: "While the agents work, you earn Ecto, but only from verified results. Spend it in the shop on furniture and outfits.",
   hr: "Dress your team at the HR desk, where you also hire, rename and change their models.",
-  wisp: "And while a job runs, catch the wisps.",
+  upstairs: "Upstairs, the HR office.",
+  wisp: "Back on the project floor, start another job. While it runs, wisps drift by, and you can catch them.",
   builder: "Kiro built this hotel from specs. Every session follows the steering rules, commits one task at a time, and verifies before it merges. The construction board shows the plan, live.",
   product: "The hotel's own agents run as headless kiro-cli processes. No trust flags. Every permission is in a file you can read.",
   close: "Try the demo. The code and the notes on how Kiro was used are in the repository.",
@@ -43,11 +44,16 @@ function makeVoice(): Map<LineId, Buffer> {
   mkdirSync(VOICE, { recursive: true });
   const input = join(tmpdir(), "agentlife-video-lines.json");
   writeFileSync(input, JSON.stringify(Object.entries(LINES).map(([id, text]) => ({ id, text }))), "utf8");
-  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(HERE, "narrate.ps1"), "-InputJson", input, "-OutDir", VOICE], { encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`narration failed: ${r.stderr}`);
+  // Neural voice (edge-tts, free, needs internet); if it is not available, the Windows voice Zira.
+  const neural = spawnSync("python", [join(HERE, "narrate.py"), input, VOICE], { encoding: "utf8" });
+  if (neural.status !== 0) {
+    console.warn(`edge-tts not available, using Windows voice: ${neural.stderr.slice(0, 200)}`);
+    const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(HERE, "narrate.ps1"), "-InputJson", input, "-OutDir", VOICE], { encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`narration failed: ${r.stderr}`);
+  }
   for (const id of Object.keys(LINES) as LineId[]) {
-    const f = join(VOICE, `${id}.wav`);
-    if (existsSync(f)) out.set(id, readFileSync(f));
+    const f = [join(VOICE, `${id}.mp3`), join(VOICE, `${id}.wav`)].find((p) => existsSync(p));
+    if (f) out.set(id, readFileSync(f));
   }
   return out;
 }
@@ -265,7 +271,9 @@ test("record the submission video", async ({ page, context }) => {
   await sayShop;
   await shop.getByRole("button", { name: "Close panel" }).click();
 
+  const sayUp = say("upstairs");
   await goTo(page, game, "HR Office");
+  await sayUp;
   await clickPiece(page, game, "hr", 4, 0);
   const hr = game.getByRole("dialog", { name: "HR desk" });
   await expect(hr).toBeVisible({ timeout: 15_000 });
@@ -279,6 +287,7 @@ test("record the submission video", async ({ page, context }) => {
   await sayHr;
   await hr.getByRole("button", { name: "Close panel" }).click();
 
+  const sayWisp = say("wisp", 1200);
   await goTo(page, game, "haunted-todo");
   await clickPiece(page, game, "project", 3, 7);
   const gamePanel = game.locator(".al-panel");
@@ -288,7 +297,6 @@ test("record the submission video", async ({ page, context }) => {
   await page.keyboard.press("Escape");
   const wisp = game.locator(".al-wisp:not([hidden])");
   await expect(wisp).toBeVisible({ timeout: 20_000 });
-  const sayWisp = say("wisp", 1200);
   const box = await wisp.boundingBox();
   if (box) await clickAt(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
   await sayWisp;
