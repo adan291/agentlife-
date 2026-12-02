@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-11-16 (multi-runtime tasks 1-3 done and merged into main; rows 1-18 are in main)
+Updated: 2026-12-02 (video narration on main; submission by 2026-12-03)
 
 Keep this file short (under 15 000 characters): it is loaded into every session through workflow.md. Per-spec implementation notes go in the spec's design.md; when an entry here stops being current, move it to docs/STATUS-history.md. That file holds everything written here up to 2026-11-13, the conversation lines up to 2026-11-14 and the long spec rows of 2026-11-14.
 
@@ -27,6 +27,7 @@ Newest last. Kiro IDE and Kiro Crew (Discord) both append here; older lines are 
 - 2026-11-24 (IDE): user: "haz todo lo que tu puedas hacer". Done: refactor/gateway-modules merged and pushed (0dae3b6); the four local review documents in docs/ kept out of git through .git/info/exclude (one is personal; nothing deleted); demo replay re-recorded from a real run on haunted-todo with all three roles on Ollama (task-5eafee9f, PASS, tests in Docker), old file in data/backup-run-001-old.json; docs/devpost.md drafted with counted numbers; kiro-usage Limits and README demo text updated; flaky pipeline-editor e2e fixed. Decided: app-bugs after the submission. Left to the user: browser checks, the video, submitting.
 
 - 2026-11-25 (IDE): user asked whether Kiro could make the video. Built a recorder: `pnpm --filter @agentlife/client video` plays docs/video-script.md in Edge (demo build for the job scenes, a scripted hotel with scratch files for the Reception, shop, HR and wisp), narrates with the Windows voice Zira and writes data/video/agentlife.webm (1280x720, 2:34) and agentlife.srt. Frames checked by eye; a room tooltip over the report was fixed. Pending: the user listens to it, decides own voice or Zira, uploads and submits.
+- 2026-12-02 (IDE): the video's neural narration (edge-tts, Zira fallback; commit made on feat/field-kit-impl) was cherry-picked onto main so the submitted video matches main. Next for the user: record the video with `pnpm --filter @agentlife/client video`, upload it to YouTube, submit on Devpost by 2026-12-03. Post-submission work lives on feat/command-deck (tasks 1-8) and feat/field-kit-impl (tasks 1-2, kit built).
 
 ## Next
 1. User: browser checks (docs/HUMAN-CHECKS.md, the HR provider picker, ghost-skins at 1x, Edit room). Start with `pnpm hotel --ai ollama --model qwen3.5:4b`; tell Kiro what breaks.
